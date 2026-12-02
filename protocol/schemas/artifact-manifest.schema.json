@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/artifact-manifest.schema.json",
+  "title": "VerilogGym final Execution Artifact manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_kind",
+    "execution_id",
+    "finalized_at",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "manifest_kind": {
+      "const": "final"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "finalized_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "artifact_type",
+        "artifact_class",
+        "producer_execution_id",
+        "producer_stage_id",
+        "path",
+        "media_type",
+        "format",
+        "production_state",
+        "sha256",
+        "size_bytes",
+        "retention_key",
+        "retention_state",
+        "deletion",
+        "sensitivity",
+        "consumed_by"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "artifact_type": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "artifact_class": {
+          "type": "string",
+          "enum": [
+            "command",
+            "raw-log",
+            "compact-report",
+            "detailed-report",
+            "build",
+            "waveform",
+            "activity",
+            "counterexample",
+            "netlist",
+            "physical-design",
+            "native-database",
+            "image",
+            "deploy-output",
+            "other"
+          ]
+        },
+        "producer_execution_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "producer_stage_id": {
+          "oneOf": [
+            {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        "media_type": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "format": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "production_state": {
+          "type": "string",
+          "enum": ["produced", "missing", "invalid"]
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "retention_key": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^keep-[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retention_state": {
+          "type": "string",
+          "enum": ["retained", "deleted", "not-applicable"]
+        },
+        "deletion": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/deletion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": ["public", "restricted", "private", "unknown"]
+        },
+        "consumed_by": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "production_state": {"const": "produced"}
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "retention_state": {
+                "enum": ["retained", "deleted"]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sha256": {"type": "null"},
+              "size_bytes": {"type": "null"},
+              "retention_state": {"const": "not-applicable"},
+              "deletion": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "retention_state": {"const": "deleted"}
+            }
+          },
+          "then": {
+            "properties": {
+              "deletion": {
+                "$ref": "#/$defs/deletion"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "deletion": {"type": "null"}
+            }
+          }
+        }
+      ]
+    },
+    "deletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "deleted_at"],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": ["retention-policy", "cleanup", "consumer-finished", "other"]
+        },
+        "deleted_at": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+        }
+      }
+    }
+  }
+}

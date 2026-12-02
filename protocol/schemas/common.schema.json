@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/common.schema.json",
+  "title": "VerilogGym protocol common definitions",
+  "$defs": {
+    "candidateSelection": {
+      "description": "Explicit final candidate and completed EDA call; never an inferred latest result.",
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "call_id"],
+      "properties": {
+        "record_id": {"$ref": "#/$defs/identifier"},
+        "call_id": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "workspaceLimits": {
+      "description": "Trusted new-candidate admission limits; not editing, EDA or disk quotas.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "records": {"type": "integer", "minimum": 1},
+        "seconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "storageLimits": {
+      "description": "Optional soft admission budget for the whole workspaces_root; not an EDA or candidate limit.",
+      "allOf": [{"$ref": "#/$defs/resourceLimits"}],
+      "propertyNames": {"enum": ["workspace_bytes", "entries", "min_free_bytes"]}
+    },
+    "resourceLimits": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "memory_bytes": {"type": "integer", "minimum": 1},
+        "swap_bytes": {"type": "integer", "minimum": 0},
+        "address_space_bytes": {"type": "integer", "minimum": 1},
+        "pids": {"type": "integer", "minimum": 1},
+        "open_files": {"type": "integer", "minimum": 1},
+        "file_bytes": {"type": "integer", "minimum": 1},
+        "workspace_bytes": {"type": "integer", "minimum": 1},
+        "entries": {"type": "integer", "minimum": 1},
+        "tmp_bytes": {"type": "integer", "minimum": 1},
+        "log_bytes": {"type": "integer", "minimum": 1},
+        "min_free_bytes": {"type": "integer", "minimum": 0}
+      },
+      "dependentRequired": {"swap_bytes": ["memory_bytes"]}
+    },
+    "resourceViolation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key", "maximum", "observed", "enforcement"],
+      "properties": {
+        "key": {"type": "string"},
+        "maximum": {"type": "integer", "minimum": 0},
+        "observed": {"type": "integer", "minimum": 0},
+        "enforcement": {"enum": ["soft", "hard"]}
+      }
+    },
+    "requestFailure": {
+      "description": "Immutable result for a sealed candidate's call whose synchronous default dispatch failed before its EDA Run existed.",
+      "type": "object", "additionalProperties": false,
+      "required": ["request_id", "work_id", "record_id", "candidate_state_sha256", "call_id", "sha256"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/identifier"},
+        "work_id": {"$ref": "#/$defs/identifier"},
+        "record_id": {"$ref": "#/$defs/identifier"},
+        "call_id": {"$ref": "#/$defs/identifier"},
+        "candidate_state_sha256": {"$ref": "#/$defs/sha256"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "runOrRequestSource": {
+      "if": {"required": ["request_failure"]},
+      "then": {"properties": {"eda_run_id": {"const": null}}},
+      "else": {"properties": {"eda_run_id": {"$ref": "#/$defs/identifier"}}}
+    },
+    "startupFailure": {
+      "description": "Confirmed host failure before any EDA dispatch; not a tool result or a lost response.",
+      "type": "object", "additionalProperties": false,
+      "required": ["phase", "exception_type", "errno", "evidence"],
+      "properties": {
+        "phase": {"enum": ["candidate-validation", "execution-create", "synthesis-reuse"]},
+        "exception_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+        "errno": {"type": ["integer", "null"]},
+        "evidence": {"$ref": "#/$defs/feedbackReference"}
+      }
+    },
+    "verifiedEnvironmentIdentity": {
+      "description": "Verified environment identity, independent of worktree materialization.",
+      "type": "object", "additionalProperties": false,
+      "required": ["operation", "provider_identity_sha256", "tool_environment", "prepared_environment"],
+      "properties": {
+        "operation": {"$ref": "#/$defs/operation"},
+        "provider_identity_sha256": {"$ref": "#/$defs/sha256"},
+        "tool_environment": {"$ref": "#/$defs/contentIdentity"},
+        "prepared_environment": {"oneOf": [{"$ref": "#/$defs/contentIdentity"}, {"type": "null"}]}
+      }
+    },
+    "dispatchAdapterIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sha256", "timeout_seconds"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "timeout_seconds": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1}]}
+      }
+    },
+    "dispatchIdentity": {
+      "description": "Frozen executable adapters and outer watchdogs, not EDA stage budgets.",
+      "type": "object", "additionalProperties": false,
+      "required": ["worker", "aggregator"],
+      "properties": {
+        "worker": {"$ref": "#/$defs/dispatchAdapterIdentity"},
+        "aggregator": {"$ref": "#/$defs/dispatchAdapterIdentity"}
+      }
+    },
+    "failurePolicy": {
+      "description": "Host-resolved training policy: qualified terminal faults count as model output noncompliance; unverified terminal infrastructure/dependency faults are warning-only by default and never issue Qualification. Observed failure_kind remains diagnostic fact, not rewritten causation.",
+      "type": "object", "additionalProperties": false,
+      "required": ["rule", "instance_id", "definition_sha256", "eda_run_id", "terminal_status", "eda_scope", "binding_sha256", "qualification", "reason"],
+      "properties": {
+        "rule": {"enum": ["qualified-failure-zero", "unverified-failure"]},
+        "training_classification": {"enum": ["model_output_noncompliant", null]},
+        "qualification_pass_issued": {"type": "boolean"},
+        "unverified": {"type": "boolean"},
+        "instance_id": {"$ref": "#/$defs/instanceId"},
+        "definition_sha256": {"$ref": "#/$defs/sha256"},
+        "eda_run_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/identifier"}]},
+        "request_failure": {"$ref": "#/$defs/requestFailure"},
+        "terminal_status": {"const": "completed"},
+        "eda_scope": {"$ref": "#/$defs/edaScope"},
+        "binding_sha256": {"$ref": "#/$defs/sha256"},
+        "qualification": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/definitionReference"}]},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "allOf": [{"$ref": "#/$defs/runOrRequestSource"}, {"if": {"required": ["request_failure"]},
+                 "then": {"properties": {"rule": {"const": "qualified-failure-zero"}}}},
+                {"if": {"properties": {"rule": {"const": "qualified-failure-zero"}}},
+                 "then": {"properties": {"qualification": {"$ref": "#/$defs/definitionReference"},
+                                           "training_classification": {"const": "model_output_noncompliant"},
+                                           "qualification_pass_issued": {"const": true},
+                                           "unverified": {"const": false}}},
+                 "else": {"properties": {"qualification": {"type": "null"},
+                                           "training_classification": {"type": "null"},
+                                           "qualification_pass_issued": {"const": false},
+                                           "unverified": {"const": true}}}}]
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "instanceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/]+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^[^/].*$"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "rtl-simulation",
+        "synthesis",
+        "implementation",
+        "report-analysis",
+        "formal-verification"
+      ]
+    },
+    "configurationOrigin": {
+      "type": "string",
+      "enum": [
+        "instance-default",
+        "instance-registered",
+        "user-supplied"
+      ]
+    },
+    "controlDependencies": {
+      "description": "Incoming control dependencies of one Configuration's Operation. Omitted inherits; an explicit list replaces its parent's list, including []. Artifact dependencies remain mandatory.",
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "upstream",
+          "condition"
+        ],
+        "properties": {
+          "upstream": {
+            "$ref": "#/$defs/operation"
+          },
+          "condition": {
+            "enum": [
+              "after",
+              "success"
+            ]
+          }
+        }
+      }
+    },
+    "dependencyEdges": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "upstream",
+          "downstream",
+          "condition"
+        ],
+        "properties": {
+          "upstream": {
+            "$ref": "#/$defs/operation"
+          },
+          "downstream": {
+            "$ref": "#/$defs/operation"
+          },
+          "condition": {
+            "enum": [
+              "after",
+              "success",
+              "artifact"
+            ]
+          }
+        }
+      }
+    },
+    "edaScope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/operation"
+      },
+      "allOf": [
+        {
+          "if": {
+            "contains": {
+              "const": "implementation"
+            }
+          },
+          "then": {
+            "contains": {
+              "const": "synthesis"
+            }
+          }
+        }
+      ]
+    },
+    "failureKind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        null,
+        "candidate_failure",
+        "dependency_failure",
+        "infrastructure_error"
+      ]
+    },
+    "executionStatus": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "edaRunStatus": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "definitionReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "contentIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "retentionPolicy": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^keep-[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "configurationPolicy": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "operatingPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "timing_target_status",
+        "metric_comparability"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "stress",
+            "nominal",
+            "exploratory"
+          ]
+        },
+        "timing_target_status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "inferred",
+            "unverified",
+            "not-applicable"
+          ]
+        },
+        "metric_comparability": {
+          "type": "string",
+          "enum": [
+            "same-configuration-only",
+            "same-context",
+            "not-comparable"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      }
+    },
+    "artifactMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "artifact_type",
+        "producer_execution_id",
+        "path",
+        "sha256",
+        "size_bytes",
+        "retained"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "artifact_type": {
+          "$ref": "#/$defs/identifier"
+        },
+        "producer_execution_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retained": {
+          "type": "boolean"
+        }
+      }
+    },
+    "feedbackReference": {
+      "$ref": "#/$defs/fileReference"
+    },
+    "scoreRange": {
+      "description": "Instance-declared bounds. Omission means [0,1]; evaluators own the formula. Infrastructure failures remain zero.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ],
+      "properties": {
+        "minimum": {
+          "const": 0
+        },
+        "maximum": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "runtimeTiming": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/runtime-timing.schema.json",
+      "title": "Observed event times and locally measured monotonic durations",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "created_at",
+        "started_at",
+        "finished_at",
+        "elapsed_seconds"
+      ],
+      "properties": {
+        "created_at": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
+          ]
+        },
+        "started_at": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
+          ]
+        },
+        "finished_at": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
+          ]
+        },
+        "elapsed_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "queue_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "configurationInheritance": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/configuration-inheritance.schema.json",
+      "title": "Frozen Configuration inheritance provenance",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "field_sources"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "description": "Base-first exact UTF-8 source snapshots. No caller host path is stored.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "text"
+            ],
+            "properties": {
+              "reference": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          }
+        },
+        "field_sources": {
+          "type": "object",
+          "description": "JSON Pointer of each effective leaf (arrays and empty mappings are atomic) to its source index.",
+          "propertyNames": {
+            "pattern": "^/"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          }
+        }
+      }
+    },
+    "secretReferences": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "provider_ref"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "provider_ref": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "acceptedArtifactInputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configuration_id",
+          "configuration_sha256",
+          "artifact_type"
+        ],
+        "properties": {
+          "configuration_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "configuration_sha256": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+          },
+          "artifact_type": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "observationTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "target",
+        "target_relation",
+        "unit"
+      ],
+      "properties": {
+        "observation_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "target": {
+          "type": "number"
+        },
+        "target_relation": {
+          "type": "string",
+          "enum": [
+            "at-least",
+            "at-most"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9%][A-Za-z0-9%._/^*+-]*$"
+        }
+      }
+    },
+    "instanceIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "definition_sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+        },
+        "definition_sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "preparedEnvironmentExport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "relative_path"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "relative_path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        }
+      }
+    },
+    "fileReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "feedbackId": {"type": "string", "pattern": "^feedback-[0-9a-f]{24}$"},
+    "feedbackBundleReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "file_count"],
+      "properties": {
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "file_count": {"type": "integer", "minimum": 1, "maximum": 32}
+      }
+    },
+    "feedbackScore": {"type": "number", "minimum": 0},
+    "messageText": {"type": "string", "minLength": 1},
+    "feedbackOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["include_candidate_diff"],
+      "properties": {"include_candidate_diff": {"type": "boolean"}, "include_history": {"type": "boolean"}}
+    },
+    "trajectoryHandle": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/trajectory-handle.schema.json",
+      "title": "Portable locator within a configured Workspace store",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "work_id", "terminal_record_id", "instance_id", "definition_sha256"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "work_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "terminal_record_id": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/identifier"}]},
+        "instance_id": {"$ref": "common.schema.json#/$defs/instanceId"},
+        "definition_sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    }
+  }
+}

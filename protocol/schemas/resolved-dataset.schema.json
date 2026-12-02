@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/resolved-dataset.schema.json",
+  "title": "VerilogGym resolved Dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "usage",
+    "mode",
+    "types",
+    "eda_scope",
+    "seed",
+    "split_policy",
+    "split_counts",
+    "splits"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "dataset_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "usage": {
+      "description": "Admission policy. Training requires leak/isolation facets; qualification only requires executable evidence.",
+      "type": "string",
+      "enum": [
+        "training",
+        "qualification"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "automatic",
+        "manual",
+        "semi-automatic"
+      ]
+    },
+    "types": {
+      "description": "Instance Types are matched with OR semantics.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "designs": {
+      "description": "Optional Design allowlist applied after the Type union.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "eda_scope": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+    },
+    "seed": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "split_policy": {
+      "type": "string",
+      "enum": ["subdesign-disjoint", "upstream-defined"]
+    },
+    "upstream_split": {
+      "description": "Complete ordered upstream membership, checked against each Instance's pinned provenance; not a qualification waiver.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "source", "identity_field", "row_index_field", "file_sha256_field", "splits"],
+      "properties": {
+        "reason": {"type": "string", "minLength": 1},
+        "source": {"$ref": "#/$defs/sourceFacts"},
+        "identity_field": {"$ref": "#/$defs/fieldName"},
+        "row_index_field": {"$ref": "#/$defs/fieldName"},
+        "file_sha256_field": {"$ref": "#/$defs/fieldName"},
+        "splits": {
+          "type": "object", "additionalProperties": false, "required": ["train"],
+          "properties": {
+            "train": {"$ref": "#/$defs/upstreamSplit"},
+            "test": {"$ref": "#/$defs/upstreamSplit"},
+            "validation": {"$ref": "#/$defs/upstreamSplit"}
+          }
+        }
+      }
+    },
+    "split_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "train"
+      ],
+      "properties": {
+        "train": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "test": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "validation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "train"
+      ],
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/nonEmptySplit"
+        },
+        "test": {
+          "$ref": "#/$defs/nonEmptySplit"
+        },
+        "validation": {
+          "$ref": "#/$defs/nonEmptySplit"
+        }
+      }
+    },
+    "split_mode": {
+      "enum": [
+        "train-test",
+        "train-only",
+        "train-validation"
+      ],
+      "description": "Omission preserves required Train/Test. train-only has no held-out split; train-validation has exactly Train and Validation."
+    }
+  },
+  "$defs": {
+    "fieldName": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "sourceFacts": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/fieldName"},
+      "additionalProperties": {"type": ["string", "integer", "boolean"]}
+    },
+    "upstreamSplit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "row_ids"],
+      "properties": {
+        "source": {"$ref": "#/$defs/sourceFacts"},
+        "row_ids": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "integer", "minimum": 0}]}
+        }
+      }
+    },
+    "datasetEntry": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceIdentity"
+    },
+    "nonEmptySplit": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/datasetEntry"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"split_policy": {"const": "upstream-defined"}}},
+      "then": {
+        "required": ["upstream_split"],
+        "properties": {"mode": {"const": "manual"}, "seed": {"type": "null"}}
+      },
+      "else": {"not": {"required": ["upstream_split"]}}
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "automatic",
+              "semi-automatic"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "split_mode": {
+            "const": "train-only"
+          }
+        },
+        "required": [
+          "split_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "splits": {
+            "maxProperties": 1
+          },
+          "split_counts": {
+            "maxProperties": 1
+          }
+        }
+      },
+      "else": {
+        "if": {"properties": {"split_mode": {"const": "train-validation"}}, "required": ["split_mode"]},
+        "then": {"properties": {
+          "splits": {"required": ["validation"], "maxProperties": 2},
+          "split_counts": {"required": ["validation"], "maxProperties": 2}
+        }},
+        "else": {"properties": {
+          "splits": {"required": ["test"]},
+          "split_counts": {"required": ["test"]}
+        }}
+      }
+    }
+  ]
+}

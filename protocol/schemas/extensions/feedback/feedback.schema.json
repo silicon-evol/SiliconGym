@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/feedback.schema.json",
+  "title": "Agent-visible feedback contracts",
+  "$comment": "Schema library: select an embedded document by kind or canonical $id.",
+  "not": {},
+  "$defs": {
+    "publication": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/public-feedback.schema.json",
+      "title": "Agent-visible score/text projection of one completed EDA Run",
+      "type": "object",
+      "allOf": [{"$ref": "common.schema.json#/$defs/runOrRequestSource"}],
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "feedback_id",
+        "request_id",
+        "work_id",
+        "record_id",
+        "eda_run_id",
+        "round_index",
+        "created_at",
+        "score",
+        "text"
+      ],
+      "properties": {
+        "request_failure": {"$ref": "common.schema.json#/$defs/requestFailure"},
+        "bundle": {
+          "$ref": "common.schema.json#/$defs/feedbackBundleReference"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "feedback_id": {
+          "$ref": "common.schema.json#/$defs/feedbackId"
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "work_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "record_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "eda_run_id": {
+          "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/identifier"}]
+        },
+        "round_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+        "text": {"$ref": "common.schema.json#/$defs/messageText"},
+        "score_range": {
+          "$ref": "common.schema.json#/$defs/scoreRange"
+        }
+      },
+      "$defs": {
+        "bundleReference": {"$ref": "common.schema.json#/$defs/feedbackBundleReference"},
+        "feedbackId": {"$ref": "common.schema.json#/$defs/feedbackId"}
+      }
+    },
+    "history": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/feedback-history.schema.json",
+      "title": "Frozen Agent history grant for one model invocation; IDs are not credentials",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "work_id",
+        "record_id",
+        "instance_id",
+        "definition_sha256",
+        "round_index",
+        "tool_sha256",
+        "entries"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "work_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "record_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "instance_id": {
+          "$ref": "common.schema.json#/$defs/instanceId"
+        },
+        "definition_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "round_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      },
+      "$defs": {
+        "entry": {
+          "type": "object",
+          "allOf": [{"$ref": "common.schema.json#/$defs/runOrRequestSource"},
+            {"if": {"required": ["request_failure"]}, "then": {"properties": {"scope_sha256": {"const": null}}},
+             "else": {"properties": {"scope_sha256": {"$ref": "common.schema.json#/$defs/sha256"}}}}],
+          "additionalProperties": false,
+          "required": [
+            "feedback_id",
+            "record_id",
+            "eda_run_id",
+            "round_index",
+            "sha256",
+            "scope_sha256",
+            "availability",
+            "reason"
+          ],
+          "properties": {
+            "request_failure": {"$ref": "common.schema.json#/$defs/requestFailure"},
+            "bundle": {"$ref": "common.schema.json#/$defs/feedbackBundleReference"},
+            "file_states": {
+              "type": "object", "maxProperties": 32,
+              "additionalProperties": {"enum": ["available", "unavailable", "corrupt", "not-produced", "not-applicable", "deleted"]}
+            },
+            "feedback_id": {
+              "$ref": "common.schema.json#/$defs/feedbackId"
+            },
+            "record_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "eda_run_id": {
+              "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/identifier"}]
+            },
+            "round_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            "scope_sha256": {
+              "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/sha256"}]
+            },
+            "availability": {
+              "enum": [
+                "available",
+                "unavailable",
+                "corrupt"
+              ]
+            },
+            "reason": {
+              "enum": [
+                null,
+                "missing",
+                "integrity"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "composition": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/feedback-composition.schema.json",
+      "title": "Trusted public Feedback file composition",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "files"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "keep-files": {"type": "boolean"},
+        "retention_seconds": {"type": ["integer", "null"], "minimum": 0},
+        "files": {
+          "type": "array", "minItems": 1, "maxItems": 32,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["path", "media_type", "kind"],
+            "properties": {
+              "path": {"$ref": "common.schema.json#/$defs/relativePath"},
+              "media_type": {"type": "string", "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"},
+              "kind": {"enum": ["feedback", "candidate-diff", "text", "execution-file", "vcd-window"]},
+              "text": {"type": "string", "maxLength": 1048576},
+              "operation": {"$ref": "common.schema.json#/$defs/operation"},
+              "source_path": {"$ref": "common.schema.json#/$defs/relativePath"},
+              "disclosure": {"const": "reviewed-public"},
+              "max_bytes": {"type": "integer", "minimum": 1, "maximum": 67108864},
+              "start_line": {"type": "integer", "minimum": 1},
+              "line_count": {"type": "integer", "minimum": 1, "maximum": 100000},
+              "signals": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true,
+                          "items": {"type": "string", "minLength": 1, "maxLength": 256}},
+              "start_tick": {"type": "integer", "minimum": 0},
+              "end_tick": {"type": "integer", "minimum": 0},
+              "case_id": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "bundle": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/feedback-bundle.schema.json",
+      "title": "Immutable public multi-file Feedback manifest",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "feedback_id", "request_id", "work_id", "record_id", "eda_run_id", "round_index", "created_at", "instance_id", "definition_sha256", "candidate_state_sha256", "composition_sha256", "keep_files", "expires_at", "files"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "feedback_id": {"$ref": "common.schema.json#/$defs/feedbackId"},
+        "request_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "work_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "record_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "eda_run_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "round_index": {"type": "integer", "minimum": 0},
+        "created_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "instance_id": {"$ref": "common.schema.json#/$defs/instanceId"},
+        "definition_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "candidate_state_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "composition_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "keep_files": {"type": "boolean"},
+        "expires_at": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/timestamp"}]},
+        "files": {
+          "type": "array", "maxItems": 32,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["path", "media_type", "availability", "reason", "size_bytes", "sha256", "source", "waveform"],
+            "properties": {
+              "path": {"$ref": "common.schema.json#/$defs/relativePath"},
+              "media_type": {"type": "string"},
+              "availability": {"enum": ["available", "not-produced", "not-applicable", "unavailable", "corrupt"]},
+              "reason": {"type": ["string", "null"]},
+              "size_bytes": {"type": ["integer", "null"], "minimum": 0},
+              "sha256": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/sha256"}]},
+              "source": {"type": "object"},
+              "waveform": {"type": ["object", "null"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/evaluation-plan.schema.json",
+  "title": "VerilogGym evaluation-plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "default_scope",
+    "supported_scopes",
+    "configurations",
+    "evaluation",
+    "nodes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "plan_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "default_scope": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "supported_scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+      }
+    },
+    "configurations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+      }
+    },
+    "evaluation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "operation",
+          "configuration"
+        ],
+        "properties": {
+          "node_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "operation": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+          },
+          "configuration": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    }
+  }
+}

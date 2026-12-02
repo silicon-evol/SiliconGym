@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/retention-policy.schema.json",
+  "title": "VerilogGym effective EDA Run retention policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_id",
+    "record_id",
+    "eda_run_id",
+    "policy",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "policy": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/retentionPolicy"
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

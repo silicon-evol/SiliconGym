@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/qualification.schema.json",
+  "title": "Qualification and agent isolation contracts",
+  "$comment": "Schema library: select an embedded document by kind or canonical $id.",
+  "not": {},
+  "$defs": {
+    "certificate": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/qualification-result.schema.json",
+      "title": "VerilogGym immutable Qualification result",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "qualification_id",
+        "instance",
+        "key",
+        "facets",
+        "evidence",
+        "qualified_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+        },
+        "qualification_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "instance": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceIdentity"
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eda_scope",
+            "evaluation_plan",
+            "configurations",
+            "environments",
+            "suite"
+          ],
+          "properties": {
+            "dispatch": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/dispatchIdentity"
+            },
+            "eda_scope": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+            },
+            "evaluation_plan": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "source_sha256",
+                "resolved_sha256"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                },
+                "source_sha256": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+                },
+                "resolved_sha256": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+                }
+              }
+            },
+            "configurations": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operation",
+                  "id",
+                  "sha256"
+                ],
+                "properties": {
+                  "operation": {
+                    "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+                  },
+                  "id": {
+                    "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                  },
+                  "sha256": {
+                    "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+                  }
+                }
+              }
+            },
+            "environments": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/verifiedEnvironmentIdentity"
+              }
+            },
+            "suite": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "version",
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                },
+                "version": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                },
+                "path": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+                },
+                "sha256": {
+                  "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+                }
+              }
+            }
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "executable",
+            "reference_candidate",
+            "negative_paths",
+            "oracle_isolation",
+            "agent_visibility"
+          ],
+          "properties": {
+            "executable": {
+              "$ref": "#/$defs/facet"
+            },
+            "reference_candidate": {
+              "$ref": "#/$defs/facet"
+            },
+            "negative_paths": {
+              "$ref": "#/$defs/negativePathsFacet"
+            },
+            "oracle_isolation": {
+              "$ref": "#/$defs/facet"
+            },
+            "agent_visibility": {
+              "$ref": "#/$defs/facet"
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/edaRunEvidence"
+              },
+              {
+                "$ref": "#/$defs/reportEvidence"
+              }
+            ]
+          }
+        },
+        "qualified_at": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+        }
+      },
+      "$defs": {
+        "facetStatus": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "unqualified",
+            "stale"
+          ]
+        },
+        "facet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence_ids",
+            "summary"
+          ],
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/facetStatus"
+            },
+            "evidence_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        },
+        "negativePathsFacet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence_ids",
+            "summary",
+            "cases"
+          ],
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/facetStatus"
+            },
+            "evidence_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              }
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case_id",
+                  "status",
+                  "expected_failure_kind",
+                  "evidence_id",
+                  "summary"
+                ],
+                "properties": {
+                  "case_id": {
+                    "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                  },
+                  "status": {
+                    "$ref": "#/$defs/facetStatus"
+                  },
+                  "expected_failure_kind": {
+                    "type": "string",
+                    "enum": [
+                      "candidate_failure",
+                      "dependency_failure",
+                      "infrastructure_error"
+                    ]
+                  },
+                  "evidence_id": {
+                    "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                }
+              }
+            }
+          }
+        },
+        "edaRunEvidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_id",
+            "kind",
+            "work_id",
+            "record_id",
+            "eda_run_id",
+            "candidate_state_sha256",
+            "scope_feedback_sha256",
+            "score",
+            "failure_kind"
+          ],
+          "properties": {
+            "evidence_id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "kind": {
+              "const": "eda-run"
+            },
+            "work_id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "record_id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "eda_run_id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "candidate_state_sha256": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            },
+            "scope_feedback_sha256": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            },
+            "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+            "failure_kind": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+            },
+            "score_range": {
+              "$ref": "common.schema.json#/$defs/scoreRange"
+            }
+          }
+        },
+        "reportEvidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_id",
+            "kind",
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "evidence_id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "kind": {
+              "const": "audit-report"
+            },
+            "path": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "sha256": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "agentViewAudit": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/agent-view-audit.schema.json",
+      "title": "VerilogGym Agent-view audit report",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "audit_id",
+        "instance",
+        "source_map",
+        "mounts",
+        "checks",
+        "facets",
+        "audited_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+        },
+        "audit_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "instance": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceIdentity"
+        },
+        "source_map": {
+          "oneOf": [
+            {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/fileReference"
+            },
+            {"type": "null"}
+          ]
+        },
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "guest_mount",
+              "source",
+              "access",
+              "purpose",
+              "candidate_file_count",
+              "hidden_oracle_overlap_count"
+            ],
+            "properties": {
+              "guest_mount": {
+                "type": "string",
+                "pattern": "^/(?:[^/]+/)*[^/]+$"
+              },
+              "source": {"type": "string", "minLength": 1, "maxLength": 4096},
+              "access": {"const": "read-only"},
+              "purpose": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "candidate_file_count": {"type": "integer", "minimum": 0},
+              "hidden_oracle_overlap_count": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["check_id", "status", "details"],
+            "properties": {
+              "check_id": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "status": {"$ref": "#/$defs/auditStatus"},
+              "details": {"type": "string", "minLength": 1, "maxLength": 4096}
+            }
+          }
+        },
+        "runtime_probes": {
+          "description": "Concrete probes executed inside the same bubblewrap filesystem view used for model editing. Absence or an empty list means no runtime probe was executed.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["probe_id", "target", "expectation", "status", "details"],
+            "properties": {
+              "probe_id": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "target": {"type": "string", "minLength": 1, "maxLength": 4096},
+              "expectation": {
+                "type": "string",
+                "enum": ["readable", "writable", "inaccessible"]
+              },
+              "status": {"type": "string", "enum": ["passed", "failed"]},
+              "details": {"type": "string", "minLength": 1, "maxLength": 4096}
+            }
+          }
+        },
+        "public_input_verification": {
+          "description": "Optional automated alternative to manual semantic review: exact projection from pinned upstream public fields. It does not certify upstream semantic quality or absence of contamination.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "check_id", "source", "source_row_index"],
+          "properties": {
+            "method": {"const": "pinned-public-projection"},
+            "check_id": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"},
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dataset", "revision", "source_file", "sha256"],
+              "properties": {
+                "dataset": {"type": "string", "minLength": 1, "maxLength": 512},
+                "revision": {"type": "string", "minLength": 1, "maxLength": 256},
+                "source_file": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"},
+                "sha256": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"}
+              }
+            },
+            "source_row_index": {"type": "integer", "minimum": 0}
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agent_visibility", "oracle_isolation"],
+          "properties": {
+            "agent_visibility": {"$ref": "#/$defs/auditStatus"},
+            "oracle_isolation": {"$ref": "#/$defs/auditStatus"}
+          }
+        },
+        "audited_at": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+        }
+      },
+      "$defs": {
+        "auditStatus": {
+          "type": "string",
+          "enum": ["passed", "failed", "unqualified"]
+        }
+      }
+    }
+  }
+}

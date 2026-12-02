@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/hf-export.schema.json",
+  "title": "Local HF public view bound to an unchanged resolved Dataset",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "profile", "dataset", "splits"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "profile": {"const": "task-metadata"},
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "sha256"],
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "path": {"const": "dataset.yaml"},
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    },
+    "splits": {
+      "type": "object", "additionalProperties": false, "required": ["train", "test"],
+      "properties": {
+        "train": {"$ref": "#/$defs/split"},
+        "test": {"$ref": "#/$defs/split"},
+        "validation": {"$ref": "#/$defs/split"}
+      }
+    }
+  },
+  "$defs": {
+    "split": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "row_count"],
+      "properties": {
+        "path": {"$ref": "common.schema.json#/$defs/relativePath"},
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "row_count": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

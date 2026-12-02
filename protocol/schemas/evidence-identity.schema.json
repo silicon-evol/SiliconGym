@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/evidence-identity.schema.json",
+  "title": "VerilogGym Execution Evidence Identity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_id",
+    "operation",
+    "configuration",
+    "candidate_state_sha256",
+    "design_snapshot",
+    "tool_environment",
+    "prepared_environment",
+    "runner",
+    "default_subject",
+    "fixed_dimensions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "configuration": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "configuration_origin": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationOrigin"
+    },
+    "candidate_state_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "design_snapshot": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "tool_environment": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "prepared_environment": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "runner": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "evidence_collector": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "default_subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "fixed_dimensions": {
+      "$ref": "#/$defs/dimensions"
+    }
+  },
+  "$defs": {
+    "dimensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    }
+  }
+}

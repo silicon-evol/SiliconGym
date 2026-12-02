@@ -1,0 +1,197 @@
+# Example deployment for the open-source tool chains used by the public data pack.
+#
+# A deployment maps each logical tool environment named by an Instance's
+# Configuration to something installed on this machine: pinned container images,
+# plus two small host tool sets at the end. Pull the images first (see docs/environments.md):
+#
+#   docker pull ghcr.io/silicon-evol/silicongym-codev-r1:iverilog13   # and the others below
+#
+# This file is for Docker's containerd image store (the default for new Docker
+# Engine 29 installs), where `docker image inspect -f '{{.Id}}' REF` prints the
+# image manifest digest. For the classic image store use
+# environment-deployments.open.classic.yaml in this directory.
+# The Qualification records in the data pack were produced with exactly these
+# images, so a matching ID is what lets your results count as qualified.
+# Copy this file to config/environment-deployments.yaml to make it the default.
+schema_version: 1
+deployment_id: open-tools-example
+workspace_backend: full-copy
+tool_environments:
+  # CodeV-R1 RTL generation: Icarus Verilog 13 + the CodeV equivalence checker.
+  - id: codev-r1-native-iverilog
+    sha256: 5e4dd99d19aa96278f925289164daa2026303f00843cc5f750d1707dee33d6b7
+    provider_id: local-container
+    kind: container
+    execution_platform: linux/amd64
+    runtime_command: docker
+    executables:
+    - python3
+    - iverilog
+    - vvp
+    version_checks:
+    - tool_id: python
+      executable: python3
+      arguments:
+      - -c
+      - import sys, networkx, psutil; print(sys.version.split()[0], networkx.__version__, psutil.__version__)
+      expected_contains: 3.12.14 3.4.2 6.1.1
+    - tool_id: iverilog
+      executable: iverilog
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog version 13.0 (stable) (v13_0-dirty)
+    image_reference: ghcr.io/silicon-evol/silicongym-codev-r1:iverilog13
+    image_id: sha256:5e4dd99d19aa96278f925289164daa2026303f00843cc5f750d1707dee33d6b7
+  # CodeV-R1 problems whose reference needs Icarus Verilog 12.
+  - id: codev-r1-native-iverilog12
+    sha256: bbc8d50f95c56a9014e4cd648f16dae52674a69db5e9e469ec812c5b449bb669
+    provider_id: local-container
+    kind: container
+    execution_platform: linux/amd64
+    runtime_command: docker
+    executables:
+    - python3
+    - iverilog
+    - vvp
+    version_checks:
+    - tool_id: python
+      executable: python3
+      arguments:
+      - -c
+      - import sys, networkx, psutil; print(sys.version.split()[0], networkx.__version__, psutil.__version__)
+      expected_contains: 3.12.14 3.4.2 6.1.1
+    - tool_id: iverilog
+      executable: iverilog
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog version 12.0 (stable)
+    - tool_id: vvp
+      executable: vvp
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog runtime version 12.0 (stable)
+    image_reference: ghcr.io/silicon-evol/silicongym-codev-r1:iverilog12
+    image_id: sha256:bbc8d50f95c56a9014e4cd648f16dae52674a69db5e9e469ec812c5b449bb669
+  # ChipSeek: Icarus Verilog 12/11, Yosys, OpenROAD and NanGate45 for function + PPA scoring.
+  - id: chipseek-open
+    sha256: def44aaab613f28906f3767ca93994c878bd2bafe90555bb5207b84243c2221c
+    provider_id: local-container
+    kind: container
+    execution_platform: linux/amd64
+    runtime_command: docker
+    executables:
+    - bash
+    - timeout
+    - yosys
+    - openroad
+    version_checks:
+    - tool_id: iverilog-12
+      executable: /usr/local/bin/iverilog
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog version 12.0 (stable) (v12_0)
+    - tool_id: iverilog-11
+      executable: /usr/bin/iverilog
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog version 11.0 (stable)
+    - tool_id: yosys
+      executable: yosys
+      arguments:
+      - -V
+      expected_contains: Yosys 0.51+17
+    - tool_id: openroad
+      executable: openroad
+      arguments:
+      - -version
+      expected_contains: 2.0-19576-gec1bf1a13
+    image_reference: ghcr.io/silicon-evol/silicongym-chipseek:open
+    image_id: sha256:def44aaab613f28906f3767ca93994c878bd2bafe90555bb5207b84243c2221c
+  # OpenTitan IP tasks and NVDLA: Verilator, FuseSoC, sv2v, Yosys, OpenSTA.
+  - id: iclad-dev-fixed-3028161
+    sha256: eedec0dbf071e0baff3e8ed6b92f38594974fec84eedca5bedeb03abc417086f
+    provider_id: local-container
+    kind: container
+    execution_platform: linux/amd64
+    runtime_command: docker
+    executables:
+    - fusesoc
+    - verilator
+    - sv2v
+    - yosys
+    - sta
+    - make
+    - c++
+    - 7z
+    version_checks: []
+    image_reference: ghcr.io/silicon-evol/silicongym-iclad-dev:3028161
+    image_id: sha256:eedec0dbf071e0baff3e8ed6b92f38594974fec84eedca5bedeb03abc417086f
+  # VeriThoughts formal equivalence: Yosys and OpenROAD from OpenROAD-flow-scripts.
+  - id: openroad-orfs-asap7-fakeram
+    sha256: d174f4cf81c64d1e620ab0b61d19172b7407e8e3f22d7485b8f27745f7233b72
+    provider_id: local-container
+    kind: container
+    execution_platform: linux/amd64
+    runtime_command: docker
+    executables:
+    - /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+    - yosys
+    - make
+    - python3
+    version_checks:
+    - tool_id: openroad
+      executable: /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
+      arguments:
+      - -version
+      expected_contains: 26Q3-1836-g39a75ec608
+    - tool_id: yosys
+      executable: yosys
+      arguments:
+      - -V
+      expected_contains: Yosys 0.68
+    image_reference: ghcr.io/silicon-evol/silicongym-orfs-asap7:fakeram
+    image_id: sha256:d174f4cf81c64d1e620ab0b61d19172b7407e8e3f22d7485b8f27745f7233b72
+  # EDAFlowQA report analysis: Python 3.10 or newer on the host.
+  - id: python3-report-analysis-v1
+    sha256: 117eb12ce7a1451b2f66955fa29cb02ba0bf7df584956137d9668e81eace7319
+    provider_id: report-analysis-local
+    kind: local
+    execution_platform: null
+    runtime_command: null
+    executables:
+    - python3
+    version_checks:
+    - tool_id: python
+      executable: python3
+      arguments:
+      - -B
+      - -c
+      - import sys; assert sys.version_info >= (3, 10); print('report-analysis Python', sys.version.split()[0])
+      expected_contains: report-analysis Python 3.
+    image_reference: null
+    image_id: null
+  # async_fifo and CorrectBench host runs: Icarus Verilog 12.0 on the host
+  # (for example `apt install iverilog` on Ubuntu 24.04).
+  - id: local-iverilog-vvp
+    sha256: 1239b84b2fe6c7b91ad2317139888c429d96a940d260c1cac9fbedebbf43e070
+    provider_id: legacy-local
+    kind: local
+    execution_platform: null
+    runtime_command: null
+    executables:
+    - iverilog
+    - vvp
+    version_checks:
+    - tool_id: iverilog
+      executable: iverilog
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog version 12.0 (stable)
+    - tool_id: vvp
+      executable: vvp
+      arguments:
+      - -V
+      expected_contains: Icarus Verilog runtime version 12.0 (stable)
+    image_reference: null
+    image_id: null
+prepared_environments: []

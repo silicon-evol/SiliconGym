@@ -1,0 +1,327 @@
+schema_version: 1
+catalog_kind: metric
+catalog_id: veriloggym-core-metrics
+metrics:
+  - metric_id: source-closure.file.count
+    title: Resolved source file count
+    description: Number of source files in the resolved design closure used by the stage.
+    quantity_id: file-count
+    value_types: [integer]
+    canonical_unit: files
+    allowed_units: [files]
+    allowed_roles: [reported, derived, reference]
+    required_comparability_dimensions: []
+    enum_values: null
+    status: stable
+
+  - metric_id: source-closure.core.count
+    title: Resolved core count
+    description: Number of dependency cores in the resolved design closure used by the stage.
+    quantity_id: core-count
+    value_types: [integer]
+    canonical_unit: cores
+    allowed_units: [cores]
+    allowed_roles: [reported, derived, reference]
+    required_comparability_dimensions: []
+    enum_values: null
+    status: stable
+
+  - metric_id: synthesis.area.total
+    title: Total synthesized area
+    description: Total cell area reported after technology mapping. Contextual Liberty area and physical square-micrometre values are not mutually convertible without library evidence.
+    quantity_id: area
+    value_types: [number]
+    canonical_unit: null
+    allowed_units: [liberty-area-unit, um2]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, library, library-revision, corner]
+    enum_values: null
+    status: stable
+
+  - metric_id: synthesis.cell.count
+    title: Synthesized cell count
+    description: Number of technology-mapped cells reported for the observation subject.
+    quantity_id: cell-count
+    value_types: [integer]
+    canonical_unit: cells
+    allowed_units: [cells]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, library, corner]
+    enum_values: null
+    status: stable
+
+  - metric_id: synthesis.gate.status
+    title: Synthesis gate status
+    description: Collector-normalized status of the synthesis task gate, distinct from process exit status.
+    quantity_id: state
+    value_types: [enum]
+    canonical_unit: null
+    allowed_units: [null]
+    allowed_roles: [reported, derived, reference]
+    required_comparability_dimensions: []
+    enum_values: [pass, fail, unknown]
+    status: stable
+
+  - metric_id: implementation.gate.status
+    title: Implementation gate status
+    description: Collector-normalized status of the configured physical implementation endpoint, distinct from timing closure.
+    quantity_id: state
+    value_types: [enum]
+    canonical_unit: null
+    allowed_units: [null]
+    allowed_roles: [reported, derived, reference]
+    required_comparability_dimensions: []
+    enum_values: [pass, fail, unknown]
+    status: experimental
+
+  - metric_id: physical.design.die.area
+    title: Die area
+    description: Physical die area reported at the named implementation stage.
+    quantity_id: area
+    value_types: [number]
+    canonical_unit: um2
+    allowed_units: [um2]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.design.core.area
+    title: Core area
+    description: Physical core area reported at the named implementation stage.
+    quantity_id: area
+    value_types: [number]
+    canonical_unit: um2
+    allowed_units: [um2]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.design.instance.area
+    title: Placed instance area
+    description: Sum of placed instance areas reported at the named implementation stage.
+    quantity_id: area
+    value_types: [number]
+    canonical_unit: um2
+    allowed_units: [um2]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.design.utilization
+    title: Core utilization
+    description: Placed instance area divided by the physical core area.
+    quantity_id: ratio
+    value_types: [number]
+    canonical_unit: ratio
+    allowed_units: [ratio, percent]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.instance.count
+    title: Physical instance count
+    description: Number of placed implementation instances at the named stage.
+    quantity_id: cell-count
+    value_types: [integer]
+    canonical_unit: cells
+    allowed_units: [cells]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, corner]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.placement.wirelength.estimated
+    title: Placement-estimated wirelength
+    description: OpenROAD globalplace__route__wirelength__estimated before routing; not routed wirelength or a signoff quantity.
+    quantity_id: length
+    value_types: [number]
+    canonical_unit: um
+    allowed_units: [um]
+    allowed_roles: [estimated, reported, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner, endpoint]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.placement.congestion
+    title: Global-placement congestion estimate
+    description: OpenROAD GPL routability congestion indicator at the named endpoint; tool-specific, not a routed DRC count and not bounded by one.
+    quantity_id: ratio
+    value_types: [number]
+    canonical_unit: ratio
+    allowed_units: [ratio]
+    allowed_roles: [estimated, reported, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner, endpoint]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.placement.violation.count
+    title: Placement violation count
+    description: Number of detailed-placement legality violations reported by the implementation flow.
+    quantity_id: violation-count
+    value_types: [integer]
+    canonical_unit: violations
+    allowed_units: [violations]
+    allowed_roles: [reported, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.route.wirelength
+    title: Routed wirelength
+    description: Total routed wirelength at the configured physical implementation endpoint.
+    quantity_id: length
+    value_types: [number]
+    canonical_unit: um
+    allowed_units: [um]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner, endpoint]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.route.via.count
+    title: Routed via count
+    description: Number of vias at the configured physical implementation endpoint.
+    quantity_id: via-count
+    value_types: [integer]
+    canonical_unit: vias
+    allowed_units: [vias]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, library, library-revision, corner, endpoint]
+    enum_values: null
+    status: experimental
+
+  - metric_id: physical.route.drc.violation.count
+    title: Detailed-route DRC violation count
+    description: Number of detailed-routing design-rule violations at the configured endpoint.
+    quantity_id: violation-count
+    value_types: [integer]
+    canonical_unit: violations
+    allowed_units: [violations]
+    allowed_roles: [reported, derived, reference, threshold]
+    required_comparability_dimensions: [flow, platform, endpoint]
+    enum_values: null
+    status: experimental
+
+  - metric_id: timing.clock.skew.setup
+    title: Setup clock skew
+    description: Setup clock skew reported after clock-tree synthesis or routing.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: experimental
+
+  - metric_id: timing.clock.skew.hold
+    title: Hold clock skew
+    description: Hold clock skew reported after clock-tree synthesis or routing.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: experimental
+
+  - metric_id: timing.clock.period
+    title: Clock period
+    description: Clock period used by static timing analysis, normalized to picoseconds.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.clock.frequency
+    title: Clock frequency
+    description: Clock frequency normalized to megahertz; it may be reported directly or derived from clock period.
+    quantity_id: frequency
+    value_types: [number]
+    canonical_unit: MHz
+    allowed_units: [MHz]
+    allowed_roles: [reported, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.setup.wns
+    title: Setup worst negative slack
+    description: Setup worst negative slack normalized to picoseconds.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.hold.wns
+    title: Hold worst negative slack
+    description: Hold worst negative slack normalized to picoseconds.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.setup.tns
+    title: Setup total negative slack
+    description: Setup total negative slack normalized to picoseconds.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.hold.tns
+    title: Hold total negative slack
+    description: Hold total negative slack normalized to picoseconds.
+    quantity_id: time
+    value_types: [number]
+    canonical_unit: ps
+    allowed_units: [ps]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: null
+    status: stable
+
+  - metric_id: timing.constraint.status
+    title: Timing constraint status
+    description: Collector-normalized status of the configured timing constraints.
+    quantity_id: state
+    value_types: [enum]
+    canonical_unit: null
+    allowed_units: [null]
+    allowed_roles: [reported, derived, reference]
+    required_comparability_dimensions: [corner, constraint-sha256]
+    enum_values: [pass, fail, unknown]
+    status: stable
+
+  - metric_id: power.total
+    title: Total power
+    description: Total power normalized to watts. Comparable values require candidate-specific activity evidence.
+    quantity_id: power
+    value_types: [number]
+    canonical_unit: W
+    allowed_units: [W]
+    allowed_roles: [reported, estimated, derived, reference, threshold]
+    required_comparability_dimensions: [corner, activity]
+    enum_values: null
+    status: experimental

@@ -1,0 +1,23 @@
+# Task data is restored from the data pack; only the directory markers are tracked.
+/data/*
+!/data/designs/
+!/data/datasets/
+!/data/registry/
+/data/designs/*
+/data/datasets/*
+/data/registry/*
+!/data/*/.gitkeep
+/.silicongym-data/
+
+# Local deployment and run output
+/config/environment-deployments*.yaml
+/workspaces/
+/build/
+/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/.venv/
+/venv/

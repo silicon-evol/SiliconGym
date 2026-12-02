@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/environment-preflight.schema.json",
+  "title": "VerilogGym Environment preflight evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_id",
+    "status",
+    "failure_kind",
+    "text",
+    "checks",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "status": {"type": "string", "enum": ["passed", "failed"]},
+    "failure_kind": {
+      "oneOf": [
+        {"const": "infrastructure_error"},
+        {"type": "null"}
+      ]
+    },
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "verified_environment": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/verifiedEnvironmentIdentity"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "status", "text"],
+        "properties": {
+          "check": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "status": {"type": "string", "enum": ["passed", "failed"]},
+          "text": {"$ref": "common.schema.json#/$defs/messageText"}
+        }
+      }
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "failed"}}},
+      "then": {"properties": {"failure_kind": {"const": "infrastructure_error"}}},
+      "else": {"properties": {"failure_kind": {"type": "null"}}}
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/operation-result.schema.json",
+  "title": "VerilogGym internal Operation worker result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_id",
+    "operation",
+    "status",
+    "failure_kind",
+    "score",
+    "text",
+    "artifacts",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "artifact_type",
+          "path",
+          "retention_key"
+        ],
+        "properties": {
+          "artifact_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "artifact_type": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "path": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+          },
+          "retention_key": {
+            "type": "string",
+            "pattern": "^keep-[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "artifact_class": {
+            "type": "string",
+            "enum": [
+              "command",
+              "raw-log",
+              "compact-report",
+              "detailed-report",
+              "build",
+              "waveform",
+              "activity",
+              "counterexample",
+              "netlist",
+              "physical-design",
+              "native-database",
+              "image",
+              "deploy-output",
+              "other"
+            ]
+          },
+          "producer_stage_id": {
+            "oneOf": [
+              {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "public",
+              "restricted",
+              "private",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "path": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+          }
+        }
+      }
+    },
+    "score_range": {
+      "$ref": "common.schema.json#/$defs/scoreRange"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "const": "infrastructure_error"
+          },
+          "score": {
+            "const": 0
+          },
+          "score_range": {
+            "$ref": "common.schema.json#/$defs/scoreRange"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failure_kind": {
+            "enum": [
+              null,
+              "candidate_failure",
+              "dependency_failure"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

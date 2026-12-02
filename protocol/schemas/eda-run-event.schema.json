@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/eda-run-event.schema.json",
+  "title": "VerilogGym EDA Run append-only event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_seq",
+    "eda_run_id",
+    "event",
+    "timestamp",
+    "status",
+    "requested_scope",
+    "evaluation_plan_id",
+    "evaluation_plan_sha256",
+    "resolved_plan_path",
+    "resolved_plan_sha256",
+    "expected_operations",
+    "execution_id",
+    "operation",
+    "failure_kind",
+    "retention_policy_path",
+    "retention_policy_sha256",
+    "scope_feedback_path",
+    "scope_feedback_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "event_seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "started",
+        "execution-created",
+        "execution-reused",
+        "execution-terminal",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "timestamp": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaRunStatus"
+    },
+    "requested_scope": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluation_plan_id": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evaluation_plan_sha256": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolved_plan_path": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolved_plan_sha256": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expected_operations": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "execution_id": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "retention_policy_path": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retention_policy_sha256": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope_feedback_path": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope_feedback_sha256": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

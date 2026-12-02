@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/model-run.schema.json",
+  "title": "Minimal observed model invocation, Runtime-only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_id",
+    "record_id",
+    "context",
+    "status",
+    "started_at",
+    "finished_at",
+    "exit_code",
+    "timed_out",
+    "end_reason",
+    "candidate_state_sha256"
+  ],
+  "properties": {
+    "resource_limits": {"$ref": "common.schema.json#/$defs/resourceLimits"},
+    "resource_failure": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/resourceViolation"}]},
+    "agent_edit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "action_count", "end_reason"],
+      "properties": {
+        "path": {"const": ".state/agent-edit/session.json"},
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "action_count": {"type": "integer", "minimum": 0},
+        "end_reason": {"enum": ["completed", "nonzero-exit", "timed-out", "resource-limit"]}
+      }
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "work_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "common.schema.json#/$defs/identifier"
+    },
+    "context": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batch_id",
+            "batch_index",
+            "item_index",
+            "round_index",
+            "adapter_id"
+          ],
+          "dependentRequired": {
+            "feedback_history": [
+              "request_id"
+            ]
+          },
+          "properties": {
+            "request_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "feedback_history": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "const": "feedback/history.json"
+                },
+                "sha256": {
+                  "$ref": "common.schema.json#/$defs/sha256"
+                }
+              }
+            },
+            "batch_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            },
+            "batch_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "item_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "round_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "adapter_id": {
+              "$ref": "common.schema.json#/$defs/identifier"
+            }
+          }
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "running",
+        "exited",
+        "sealed"
+      ]
+    },
+    "elapsed_seconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "started_at": {
+      "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/timestamp"}]
+    },
+    "finished_at": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timed_out": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "end_reason": {
+      "enum": [
+        null,
+        "completed",
+        "nonzero-exit",
+        "timed-out",
+        "launch-failed",
+        "resource-limit"
+      ]
+    },
+    "candidate_state_sha256": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      ]
+    },
+    "external": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "model",
+        "sample_id",
+        "group_id",
+        "generation_id",
+        "submission_sha256",
+        "parent_submission_id",
+        "prompt",
+        "response"
+      ],
+      "properties": {
+        "timing_source": {"enum": ["trainer", "runtime", "unavailable"]},
+        "source": {
+          "enum": ["trainer-completion", "agent-actions"]
+        },
+        "model": {
+          "type": "object"
+        },
+        "sample_id": {
+          "type": "string"
+        },
+        "group_id": {
+          "$ref": "common.schema.json#/$defs/identifier"
+        },
+        "generation_id": {
+          "type": "string"
+        },
+        "submission_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "parent_submission_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          }
+        },
+        "response": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [{
+    "if": {"properties": {"started_at": {"type": "null"}}, "required": ["started_at"]},
+    "then": {"required": ["external"], "properties": {
+      "finished_at": {"type": "null"}, "elapsed_seconds": {"type": "null"},
+      "external": {"required": ["timing_source"], "properties": {"timing_source": {"const": "unavailable"}}}
+    }}
+  }]
+}

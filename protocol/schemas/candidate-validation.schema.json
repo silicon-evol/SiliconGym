@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/candidate-validation.schema.json",
+  "title": "VerilogGym sealed candidate validation result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "instance_id",
+    "definition_sha256",
+    "work_id",
+    "record_id",
+    "eda_run_id",
+    "candidate_state_sha256",
+    "status",
+    "failure_kind",
+    "text",
+    "validator",
+    "validator_exit_code",
+    "validation_log",
+    "approved_candidate_paths",
+    "checks",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "instance_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+    },
+    "definition_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "candidate_state_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["passed", "failed"]
+    },
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "validator": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "validator_exit_code": {
+      "type": ["integer", "null"]
+    },
+    "validation_log": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/feedbackReference"
+    },
+    "approved_candidate_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "status", "text"],
+        "properties": {
+          "check": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["passed", "failed", "skipped", "error"]
+          },
+          "text": {"$ref": "common.schema.json#/$defs/messageText"}
+        }
+      }
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"status": {"const": "passed"}}
+      },
+      "then": {
+        "properties": {"failure_kind": {"type": "null"}}
+      },
+      "else": {
+        "properties": {
+          "failure_kind": {
+            "enum": ["candidate_failure", "infrastructure_error"]
+          }
+        }
+      }
+    }
+  ]
+}

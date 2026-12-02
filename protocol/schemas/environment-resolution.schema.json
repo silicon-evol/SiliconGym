@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/environment-resolution.schema.json",
+  "title": "VerilogGym non-secret resolved Execution Environment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "execution_id",
+    "deployment_id",
+    "provider",
+    "tool_environment",
+    "design_snapshot",
+    "prepared_environment",
+    "execution_workspace",
+    "resolved_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "deployment_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "provider_id", "provider_identity_sha256"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["local", "container", "remote"]},
+        "provider_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "provider_identity_sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "tool_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sha256", "backend", "immutable_runtime_id", "executables"],
+      "properties": {
+        "id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        "backend": {"type": "string", "enum": ["local", "container", "remote"]},
+        "immutable_runtime_id": {
+          "oneOf": [
+            {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "image_manifest": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+        },
+        "preflight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "identity_check", "cache_key_sha256", "verification_sha256", "verified_at", "checked_at", "elapsed_seconds"],
+          "properties": {
+            "mode": {"enum": ["executed", "reused"]},
+            "identity_check": {"const": "fresh"},
+            "cache_key_sha256": {"oneOf": [
+              {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"},
+              {"type": "null"}
+            ]},
+            "verification_sha256": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"},
+            "verified_at": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"},
+            "checked_at": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"},
+            "elapsed_seconds": {"type": "number", "minimum": 0}
+          }
+        },
+        "execution_platform": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9]+/[A-Za-z0-9_.-]+$"
+        },
+        "executables": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9_.+-]+|/(?:[A-Za-z0-9_.+-]+/)*[A-Za-z0-9_.+-]+)$"
+          }
+        },
+        "verified_versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tool_id",
+              "executable",
+              "arguments",
+              "expected_contains",
+              "observed_output",
+              "observed_sha256"
+            ],
+            "properties": {
+              "tool_id": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "executable": {
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9_.+-]+|/(?:[A-Za-z0-9_.+-]+/)*[A-Za-z0-9_.+-]+)$"
+              },
+              "arguments": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "expected_contains": {"type": "string", "minLength": 1},
+              "observed_output": {"type": "string", "minLength": 1},
+              "observed_sha256": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+              }
+            }
+          }
+        }
+      }
+    },
+    "design_snapshot": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "prepared_environment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "sha256", "backend", "manifest_sha256", "exports"],
+          "properties": {
+            "id": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            },
+            "sha256": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            },
+            "backend": {"const": "directory"},
+            "manifest_sha256": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+            },
+            "exports": {
+              "type": "array",
+              "items": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/preparedEnvironmentExport"
+              }
+            }
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "execution_workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "source_path",
+        "runtime_path",
+        "candidate_state_sha256",
+        "materialization_manifest_path",
+        "materialization_manifest_sha256"
+      ],
+      "properties": {
+        "backend": {"const": "full-copy"},
+        "source_path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        "runtime_path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        "candidate_state_sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        "materialization_manifest_path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        "materialization_manifest_sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        "runtime_directories": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "HOME",
+            "XDG_CACHE_HOME",
+            "XDG_CONFIG_HOME",
+            "CACHE_ROOT",
+            "BUILD_ROOT",
+            "TMPDIR"
+          ],
+          "properties": {
+            "HOME": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "XDG_CACHE_HOME": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "XDG_CONFIG_HOME": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "CACHE_ROOT": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "BUILD_ROOT": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            },
+            "TMPDIR": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+            }
+          }
+        }
+      }
+    },
+    "resolved_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

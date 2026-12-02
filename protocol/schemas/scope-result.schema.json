@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/scope-result.schema.json",
+  "title": "VerilogGym internal Scope aggregator result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "eda_run_id",
+    "score",
+    "text"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "score_range": {
+      "$ref": "common.schema.json#/$defs/scoreRange"
+    }
+  }
+}

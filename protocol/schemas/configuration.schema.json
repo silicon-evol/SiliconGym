@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/configuration.schema.json",
+  "title": "VerilogGym static EDA Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "configuration_id",
+    "operation"
+  ],
+  "properties": {
+    "dependencies": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/controlDependencies"
+    },
+    "extends": {
+      "description": "Explicit single parent. Omitted fields inherit; supported mappings merge and all other supplied values replace. Parent bytes and the effective complete Configuration are validated by the resolver.",
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "configuration_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "provider_id",
+        "tool_environment",
+        "prepared_environment"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "container",
+            "remote"
+          ]
+        },
+        "provider_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "tool_environment": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+        },
+        "prepared_environment": {
+          "oneOf": [
+            {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "runner": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "evidence_collector": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "evaluator": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {"resource_limits": {"$ref": "common.schema.json#/$defs/resourceLimits"}}
+    },
+    "evaluation_policy": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationPolicy"
+    },
+    "operating_point": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operatingPoint"
+    },
+    "environment": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z_][A-Z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "secret_refs": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/secretReferences"
+    },
+    "retention": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/retentionPolicy"
+    },
+    "produces_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "requires_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "observation_targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observationTarget"
+      }
+    },
+    "accepted_artifact_inputs": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/acceptedArtifactInputs"
+    }
+  },
+  "$defs": {
+    "observationTarget": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/observationTarget"
+    },
+    "frozenBundle": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/configuration-bundle.schema.json",
+      "title": "Internal frozen caller Configuration bundle",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "configuration", "inheritance"],
+      "properties": {
+        "schema_version": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"},
+        "configuration": {
+          "allOf": [
+            {"$ref": "https://veriloggym.org/protocol/schemas/configuration.schema.json"},
+            {"not": {"required": ["extends"]}}
+          ]
+        },
+        "inheritance": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationInheritance"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"not": {"required": ["extends"]}},
+      "then": {
+        "required": ["provider", "runner", "evaluator", "parameters", "environment", "secret_refs", "retention", "produces_artifacts", "requires_artifacts"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "requires_artifacts": {"minItems": 1}
+        },
+        "required": ["requires_artifacts"]
+      },
+      "then": {
+        "if": {"not": {"required": ["extends"]}},
+        "then": {"required": ["accepted_artifact_inputs"]}
+      }
+    }
+  ]
+}

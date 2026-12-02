@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/agent-interface.schema.json",
+  "title": "VerilogGym agent-interface",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "interface_id",
+    "files",
+    "candidate",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "interface_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "files"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "role",
+              "required"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "path": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+              },
+              "role": {
+                "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guest_path",
+          "scope",
+          "relative_path",
+          "access",
+          "purpose"
+        ],
+        "properties": {
+          "guest_path": {
+            "type": "string",
+            "pattern": "^/source(?:/[A-Za-z0-9_.-]+)*$"
+          },
+          "scope": {
+            "enum": [
+              "design",
+              "subdesign",
+              "task",
+              "instance"
+            ]
+          },
+          "relative_path": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+          },
+          "access": {
+            "const": "read-only"
+          },
+          "purpose": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    }
+  }
+}

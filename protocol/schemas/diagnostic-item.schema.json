@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/diagnostic-item.schema.json",
+  "title": "VerilogGym structured EDA diagnostic item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "diagnostic_id",
+    "stage_id",
+    "kind",
+    "severity",
+    "disposition",
+    "message",
+    "rule_id",
+    "locations",
+    "dimensions",
+    "expected",
+    "actual",
+    "source_refs",
+    "extensions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "diagnostic_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "stage_id": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["info", "warning", "error", "fatal", "unknown"]
+    },
+    "disposition": {
+      "type": "string",
+      "enum": [
+        "informational",
+        "active",
+        "passed",
+        "failed",
+        "waived",
+        "suppressed",
+        "unresolved"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 262144
+    },
+    "rule_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/location"
+      }
+    },
+    "dimensions": {
+      "$ref": "#/$defs/dimensions"
+    },
+    "expected": true,
+    "actual": true,
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceReference"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "dimensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    },
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "locator"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["artifact", "observation", "stage"]
+        },
+        "id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "locator": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["source", "design-object", "physical", "tool"]
+        },
+        "path": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hierarchy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "object": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "coordinate_unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "layer": {
+          "type": ["string", "null"],
+          "maxLength": 256
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {"const": "source"}
+            }
+          },
+          "then": {
+            "required": ["path"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {"const": "design-object"}
+            }
+          },
+          "then": {
+            "required": ["object"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {"const": "physical"}
+            }
+          },
+          "then": {
+            "required": ["x", "y", "coordinate_unit"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {"const": "tool"}
+            }
+          },
+          "then": {
+            "required": ["locator"]
+          }
+        }
+      ]
+    }
+  }
+}

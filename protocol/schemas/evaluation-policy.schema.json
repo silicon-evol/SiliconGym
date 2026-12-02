@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/evaluation-policy.schema.json",
+  "title": "VerilogGym evaluation-policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "score_range",
+    "scope_aggregator",
+    "parameters"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "policy_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "score_range": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/scoreRange"
+    },
+    "scope_aggregator": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "parameters": {
+      "type": "object"
+    }
+  }
+}

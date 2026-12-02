@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/resolved-configuration.schema.json",
+  "title": "VerilogGym resolved non-secret EDA Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "configuration_id",
+    "source_configuration",
+    "operation",
+    "resolved_at",
+    "provider",
+    "design_snapshot",
+    "runner",
+    "evaluator",
+    "parameters",
+    "environment",
+    "secret_refs",
+    "retention",
+    "produces_artifacts",
+    "requires_artifacts"
+  ],
+  "properties": {
+    "task_evaluation_policy_source": {
+      "description": "Pinned Task policy bytes merged with Configuration acceptance parameters; separate from Configuration inheritance.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "text"],
+      "properties": {
+        "reference": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"},
+        "text": {"type": "string", "maxLength": 1048576}
+      }
+    },
+    "dependencies": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/controlDependencies"
+    },
+    "configuration_inheritance": {
+      "description": "Frozen source layers and field provenance of the effective static Configuration; Runtime-generated fields and EDA Run retention overrides have separate identities.",
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationInheritance"
+    },
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "configuration_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "source_configuration": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "configuration_origin": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationOrigin"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "resolved_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "provider_id",
+        "provider_identity_sha256",
+        "tool_environment",
+        "prepared_environment"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "container",
+            "remote"
+          ]
+        },
+        "provider_id": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+        },
+        "provider_identity_sha256": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+        },
+        "tool_environment": {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+        },
+        "prepared_environment": {
+          "oneOf": [
+            {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "design_snapshot": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"
+    },
+    "runner": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "evidence_collector": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "evaluator": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {"resource_limits": {"$ref": "common.schema.json#/$defs/resourceLimits"}}
+    },
+    "evaluation_policy": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationPolicy"
+    },
+    "operating_point": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operatingPoint"
+    },
+    "environment": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z_][A-Z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "secret_refs": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/secretReferences"
+    },
+    "retention": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/retentionPolicy"
+    },
+    "produces_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "requires_artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "observation_targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observationTarget"
+      }
+    },
+    "accepted_artifact_inputs": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/acceptedArtifactInputs"
+    }
+  },
+  "$defs": {
+    "observationTarget": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/observationTarget"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "requires_artifacts": {"minItems": 1}
+        },
+        "required": ["requires_artifacts"]
+      },
+      "then": {
+        "required": [
+          "accepted_artifact_inputs"
+        ]
+      }
+    }
+  ]
+}

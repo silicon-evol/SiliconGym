@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/retention-catalog.schema.json",
+  "title": "VerilogGym public Boolean retention-key catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_kind",
+    "catalog_id",
+    "entries",
+    "legacy_aliases"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "catalog_kind": {
+      "const": "retention"
+    },
+    "catalog_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "legacy_aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/alias"
+      }
+    }
+  },
+  "$defs": {
+    "retentionKey": {
+      "type": "string",
+      "pattern": "^keep-[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "artifactClass": {
+      "type": "string",
+      "enum": [
+        "command",
+        "raw-log",
+        "compact-report",
+        "detailed-report",
+        "build",
+        "waveform",
+        "activity",
+        "counterexample",
+        "netlist",
+        "physical-design",
+        "native-database",
+        "image",
+        "deploy-output",
+        "other"
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "description",
+        "artifact_classes",
+        "stage_phases",
+        "default",
+        "status"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/retentionKey"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "artifact_classes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/artifactClass"
+          }
+        },
+        "stage_phases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          }
+        },
+        "default": {
+          "type": ["boolean", "null"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stable", "experimental", "deprecated"]
+        }
+      }
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alias", "expands_to", "description"],
+      "properties": {
+        "alias": {
+          "$ref": "#/$defs/retentionKey"
+        },
+        "expands_to": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/retentionKey"
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      }
+    }
+  }
+}

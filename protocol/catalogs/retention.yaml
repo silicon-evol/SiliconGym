@@ -1,0 +1,164 @@
+schema_version: 1
+catalog_kind: retention
+catalog_id: veriloggym-core-retention
+entries:
+  - key: keep-run-log
+    title: Runtime orchestration logs
+    description: Retain top-level runner, scheduler, transport, and orchestration logs not owned by a narrower stage class.
+    artifact_classes: [raw-log]
+    stage_phases: []
+    default: true
+    status: stable
+  - key: keep-tool-version-log
+    title: Tool identity logs
+    description: Retain logs used to establish concrete EDA and toolchain versions.
+    artifact_classes: [raw-log]
+    stage_phases: [inspect]
+    default: true
+    status: stable
+  - key: keep-compile-log
+    title: Compile and elaboration logs
+    description: Retain HDL compile and elaboration logs.
+    artifact_classes: [raw-log]
+    stage_phases: [compile, elaborate]
+    default: true
+    status: stable
+  - key: keep-simulation-log
+    title: RTL simulation logs
+    description: Retain logs emitted by RTL simulation stages.
+    artifact_classes: [raw-log]
+    stage_phases: [simulate]
+    default: true
+    status: stable
+  - key: keep-synthesis-log
+    title: Synthesis and timing logs
+    description: Retain raw synthesis, static timing, and synthesis-level power logs.
+    artifact_classes: [raw-log]
+    stage_phases: [synthesize, sta, power]
+    default: true
+    status: stable
+  - key: keep-implementation-log
+    title: Implementation logs
+    description: Retain raw floorplan, placement, CTS, routing, extraction, and physical-verification logs.
+    artifact_classes: [raw-log]
+    stage_phases: [floorplan, placement, cts, route, extraction, implementation]
+    default: true
+    status: stable
+  - key: keep-compact-report
+    title: Compact structured reports
+    description: Retain compact summaries required for audit and Feedback reconstruction.
+    artifact_classes: [compact-report]
+    stage_phases: []
+    default: true
+    status: stable
+  - key: keep-detailed-report
+    title: Detailed reports
+    description: Retain potentially high-cardinality path, endpoint, bin, marker, or per-object reports.
+    artifact_classes: [detailed-report]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-simulation-build
+    title: Simulation build products
+    description: Retain simulator executables, generated C++ and simulator build directories.
+    artifact_classes: [build]
+    stage_phases: [compile, elaborate, simulate]
+    default: false
+    status: stable
+  - key: keep-synthesis-build
+    title: Synthesis build products
+    description: Retain intermediate synthesis build directories that are not separately declared Artifacts.
+    artifact_classes: [build]
+    stage_phases: [synthesize, sta, power]
+    default: false
+    status: stable
+  - key: keep-implementation-build
+    title: Implementation build products
+    description: Retain intermediate implementation build directories that are not separately declared Artifacts.
+    artifact_classes: [build]
+    stage_phases: [floorplan, placement, cts, route, extraction, implementation]
+    default: false
+    status: stable
+  - key: keep-waveform
+    title: Simulation waveforms
+    description: Retain VCD, FST, FSDB and equivalent waveform Artifacts.
+    artifact_classes: [waveform]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-activity
+    title: Switching activity
+    description: Retain SAIF, VCD-derived activity and equivalent power-analysis inputs after all consumers finish.
+    artifact_classes: [activity]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-counterexample
+    title: Counterexamples and traces
+    description: Retain formal counterexamples, failing traces and replay witnesses. The global default remains intentionally undecided.
+    artifact_classes: [counterexample]
+    stage_phases: []
+    default: null
+    status: experimental
+  - key: keep-netlist
+    title: Netlists
+    description: Retain synthesized or implementation-stage netlists after all declared consumers finish.
+    artifact_classes: [netlist]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-physical-design
+    title: Physical design exchange files
+    description: Retain DEF, SPEF, GDS, OASIS and related physical-design Artifacts.
+    artifact_classes: [physical-design]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-native-database
+    title: Native EDA databases
+    description: Retain tool-native databases such as ODB, UCIS-family databases and proprietary work libraries.
+    artifact_classes: [native-database]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-image
+    title: Rendered images
+    description: Retain rendered layout, waveform or report images.
+    artifact_classes: [image]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-deploy-output
+    title: Deployment outputs
+    description: Retain bitstreams, programming images and other deployable outputs.
+    artifact_classes: [deploy-output]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-source-tree
+    title: Materialized source worktree
+    description: Retain the writable Execution source tree after Feedback and downstream consumption complete.
+    artifact_classes: [other]
+    stage_phases: []
+    default: false
+    status: stable
+  - key: keep-temp-dir
+    title: Temporary runtime directory
+    description: Retain temporary runtime files after the Execution reaches terminal state.
+    artifact_classes: [other]
+    stage_phases: []
+    default: false
+    status: stable
+legacy_aliases:
+  - alias: keep-synthesis-report
+    expands_to: [keep-compact-report, keep-detailed-report]
+    description: Legacy synthesis runners used one switch for both compact and detailed reports.
+  - alias: keep-synthesis-netlist
+    expands_to: [keep-netlist]
+    description: Legacy stage-specific name for the semantic netlist class.
+  - alias: keep-verilator-build
+    expands_to: [keep-simulation-build]
+    description: Legacy tool-specific simulator build key.
+  - alias: keep-vvp-binary
+    expands_to: [keep-simulation-build]
+    description: Legacy Icarus/VVP executable retention key.

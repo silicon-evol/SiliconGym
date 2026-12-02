@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/request-result.schema.json",
+  "title": "Qualified zero before Run creation; never an EDA measurement",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "identity", "admission_sha256", "binding", "environments", "qualification", "fault", "status", "not_dispatched", "score", "failure_kind", "text", "created_at"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["request_id", "work_id", "record_id", "instance_id", "definition_sha256", "candidate_state_sha256", "model_sha256", "call_id"],
+      "properties": {
+        "request_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "work_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "record_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "call_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "instance_id": {"$ref": "common.schema.json#/$defs/instanceId"},
+        "definition_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "candidate_state_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "model_sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    },
+    "admission_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+    "binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["eda_scope", "evaluation_plan", "dispatch", "default_dispatch", "configurations", "environments"],
+      "properties": {
+        "eda_scope": {"$ref": "common.schema.json#/$defs/edaScope"},
+        "evaluation_plan": {
+          "type": "object", "additionalProperties": false, "required": ["id", "source_sha256"],
+          "properties": {"id": {"$ref": "common.schema.json#/$defs/identifier"}, "source_sha256": {"$ref": "common.schema.json#/$defs/sha256"}}
+        },
+        "dispatch": {"$ref": "common.schema.json#/$defs/dispatchIdentity"},
+        "default_dispatch": {"const": true},
+        "configurations": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
+          "type": "object", "additionalProperties": false, "required": ["operation", "id", "sha256"],
+          "properties": {"operation": {"$ref": "common.schema.json#/$defs/operation"},
+                         "id": {"$ref": "common.schema.json#/$defs/identifier"}, "sha256": {"$ref": "common.schema.json#/$defs/sha256"}}
+        }},
+        "environments": {"$ref": "#/$defs/environments"}
+      }
+    },
+    "environments": {"$ref": "#/$defs/environments"},
+    "qualification": {"$ref": "common.schema.json#/$defs/definitionReference"},
+    "fault": {"allOf": [{"$ref": "request-fault.schema.json#/$defs/receipt"},
+      {"properties": {"persisted": {"const": true}, "evaluation_status": {"const": "not-started"}}}]},
+    "status": {"const": "completed"},
+    "not_dispatched": {"const": true},
+    "score": {"const": 0},
+    "failure_kind": {"const": "infrastructure_error"},
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "created_at": {"$ref": "common.schema.json#/$defs/timestamp"}
+  },
+  "$defs": {"environments": {"type": "array", "minItems": 1, "maxItems": 5,
+    "items": {"$ref": "common.schema.json#/$defs/verifiedEnvironmentIdentity"}}}
+}

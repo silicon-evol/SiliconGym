@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/scope-feedback.schema.json",
+  "title": "VerilogGym terminal EDA Scope Feedback",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "feedback_kind",
+    "instance_id",
+    "definition_sha256",
+    "work_id",
+    "record_id",
+    "eda_run_id",
+    "eda_run_status",
+    "eda_scope",
+    "score",
+    "text",
+    "failure_kind",
+    "operation_feedback",
+    "created_at"
+  ],
+  "properties": {
+    "startup_failure": {"$ref": "common.schema.json#/$defs/startupFailure"},
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "feedback_kind": {
+      "const": "scope"
+    },
+    "instance_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+    },
+    "definition_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_status": {
+      "const": "completed"
+    },
+    "eda_scope": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+    },
+    "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+    "feedback_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "include_candidate_diff"
+      ],
+      "properties": {
+        "include_candidate_diff": {
+          "type": "boolean"
+        }
+      }
+    },
+    "candidate_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "excluded",
+            "not-applicable",
+            "unavailable",
+            "available",
+            "partial"
+          ]
+        },
+        "source_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/sha256"
+            }
+          ]
+        }
+      }
+    },
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "operation_feedback": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "execution_id",
+          "score",
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "operation": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+          },
+          "execution_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+          "path": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+          },
+          "sha256": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+          },
+          "score_range": {
+            "$ref": "common.schema.json#/$defs/scoreRange"
+          }
+        }
+      }
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "score_range": {
+      "$ref": "common.schema.json#/$defs/scoreRange"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["startup_failure"]},
+      "then": {"properties": {"score": {"const": 0}, "failure_kind": {"const": "infrastructure_error"}}},
+      "else": {"properties": {"operation_feedback": {"minItems": 1}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "failure_kind": {
+            "const": "infrastructure_error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "score": {
+            "const": 0
+          },
+          "score_range": {
+            "$ref": "common.schema.json#/$defs/scoreRange"
+          }
+        }
+      }
+    }
+  ]
+}

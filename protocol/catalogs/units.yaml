@@ -1,0 +1,172 @@
+schema_version: 1
+catalog_kind: unit
+catalog_id: veriloggym-core-units
+units:
+  - unit_id: files
+    symbol: files
+    quantity_id: file-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of resolved source files.
+  - unit_id: cores
+    symbol: cores
+    quantity_id: core-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of resolved dependency cores.
+  - unit_id: cells
+    symbol: cells
+    quantity_id: cell-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of mapped or reported cells.
+  - unit_id: tests
+    symbol: tests
+    quantity_id: test-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of simulation test cases.
+  - unit_id: violations
+    symbol: violations
+    quantity_id: violation-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of rule or property violations.
+  - unit_id: vias
+    symbol: vias
+    quantity_id: via-count
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: false
+    description: Count of routed vias.
+  - unit_id: liberty-area-unit
+    symbol: Liberty area unit
+    quantity_id: area
+    conversion_group: null
+    scale_to_group_base: null
+    contextual: true
+    description: Technology-library-defined area unit; comparison requires the same identified library context.
+  - unit_id: um2
+    symbol: µm²
+    quantity_id: area
+    conversion_group: area-si
+    scale_to_group_base: "1e-12"
+    contextual: false
+    description: Square micrometre, expressed relative to square metres.
+  - unit_id: mm2
+    symbol: mm²
+    quantity_id: area
+    conversion_group: area-si
+    scale_to_group_base: "1e-6"
+    contextual: false
+    description: Square millimetre, expressed relative to square metres.
+  - unit_id: um
+    symbol: µm
+    quantity_id: length
+    conversion_group: length-si
+    scale_to_group_base: "1e-6"
+    contextual: false
+    description: Micrometre, expressed relative to metres.
+  - unit_id: fs
+    symbol: fs
+    quantity_id: time
+    conversion_group: time-si
+    scale_to_group_base: "1e-15"
+    contextual: false
+    description: Femtosecond.
+  - unit_id: ps
+    symbol: ps
+    quantity_id: time
+    conversion_group: time-si
+    scale_to_group_base: "1e-12"
+    contextual: false
+    description: Picosecond.
+  - unit_id: ns
+    symbol: ns
+    quantity_id: time
+    conversion_group: time-si
+    scale_to_group_base: "1e-9"
+    contextual: false
+    description: Nanosecond.
+  - unit_id: us
+    symbol: µs
+    quantity_id: time
+    conversion_group: time-si
+    scale_to_group_base: "1e-6"
+    contextual: false
+    description: Microsecond.
+  - unit_id: Hz
+    symbol: Hz
+    quantity_id: frequency
+    conversion_group: frequency-si
+    scale_to_group_base: "1"
+    contextual: false
+    description: Hertz.
+  - unit_id: kHz
+    symbol: kHz
+    quantity_id: frequency
+    conversion_group: frequency-si
+    scale_to_group_base: "1e3"
+    contextual: false
+    description: Kilohertz.
+  - unit_id: MHz
+    symbol: MHz
+    quantity_id: frequency
+    conversion_group: frequency-si
+    scale_to_group_base: "1e6"
+    contextual: false
+    description: Megahertz.
+  - unit_id: GHz
+    symbol: GHz
+    quantity_id: frequency
+    conversion_group: frequency-si
+    scale_to_group_base: "1e9"
+    contextual: false
+    description: Gigahertz.
+  - unit_id: W
+    symbol: W
+    quantity_id: power
+    conversion_group: power-si
+    scale_to_group_base: "1"
+    contextual: false
+    description: Watt.
+  - unit_id: mW
+    symbol: mW
+    quantity_id: power
+    conversion_group: power-si
+    scale_to_group_base: "1e-3"
+    contextual: false
+    description: Milliwatt.
+  - unit_id: uW
+    symbol: µW
+    quantity_id: power
+    conversion_group: power-si
+    scale_to_group_base: "1e-6"
+    contextual: false
+    description: Microwatt.
+  - unit_id: nW
+    symbol: nW
+    quantity_id: power
+    conversion_group: power-si
+    scale_to_group_base: "1e-9"
+    contextual: false
+    description: Nanowatt.
+  - unit_id: ratio
+    symbol: ratio
+    quantity_id: ratio
+    conversion_group: ratio
+    scale_to_group_base: "1"
+    contextual: false
+    description: Dimensionless ratio in the range appropriate to the metric.
+  - unit_id: percent
+    symbol: "%"
+    quantity_id: ratio
+    conversion_group: ratio
+    scale_to_group_base: "1e-2"
+    contextual: false
+    description: Percentage points, convertible to a dimensionless ratio.

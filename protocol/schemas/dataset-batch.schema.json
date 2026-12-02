@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/dataset-batch.schema.json",
+  "title": "VerilogGym admitted Dataset batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch_id",
+    "dataset",
+    "dataset_usage",
+    "split",
+    "batch_index",
+    "sampling_seed",
+    "requested_batch_size",
+    "replacement",
+    "eda_scope",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "batch_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "dataset": {
+      "$ref": "#/$defs/datasetIdentity"
+    },
+    "dataset_usage": {
+      "type": "string",
+      "enum": ["training", "qualification"]
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "test",
+        "validation"
+      ]
+    },
+    "batch_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sampling_seed": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "selection_mode": {
+      "type": "string",
+      "enum": ["ordered"]
+    },
+    "requested_batch_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "replacement": {
+      "const": false
+    },
+    "eda_scope": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+    },
+    "eda_config": {
+      "$ref": "https://veriloggym.org/protocol/schemas/dataset-eda-config.schema.json#/$defs/snapshot"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_index",
+          "instance_id",
+          "definition_sha256"
+        ],
+        "properties": {
+          "item_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instance_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+          },
+          "definition_sha256": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"required": ["selection_mode"]},
+      "then": {"properties": {"sampling_seed": {"const": null}}},
+      "else": {"properties": {"sampling_seed": {"type": "integer"}}}
+    }
+  ],
+  "$defs": {
+    "datasetIdentity": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/contentIdentity"},
+    "edaConfiguration": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/dataset-eda-config.schema.json",
+      "title": "Dataset-level EDA Configuration selections",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "instances"],
+      "properties": {
+        "schema_version": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"},
+        "instances": {
+          "type": "object",
+          "propertyNames": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"},
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+            "additionalProperties": {
+              "oneOf": [
+                {"$ref": "#/$defs/registered"},
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["file"],
+                  "properties": {"file": {"type": "string", "minLength": 1}}
+                }
+              ]
+            }
+          }
+        }
+      },
+      "$defs": {
+        "registered": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["registered"],
+          "properties": {
+            "registered": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"}
+          }
+        },
+        "snapshot": {
+          "description": "Runtime-only selected, frozen configurations; never an Agent input.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_sha256", "instances"],
+          "properties": {
+            "source_sha256": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"},
+            "instances": {
+              "type": "object",
+              "propertyNames": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"},
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+                "additionalProperties": {
+                  "oneOf": [
+                    {"$ref": "#/$defs/registered"},
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["content", "sha256"],
+                      "properties": {
+                        "content": {"type": "string", "minLength": 1, "maxLength": 8388608},
+                        "sha256": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

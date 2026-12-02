@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/operation-feedback.schema.json",
+  "title": "VerilogGym Operation Feedback",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "feedback_kind",
+    "instance_id",
+    "definition_sha256",
+    "work_id",
+    "record_id",
+    "eda_run_id",
+    "execution_id",
+    "operation",
+    "execution_status",
+    "score",
+    "text",
+    "failure_kind",
+    "evidence",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "feedback_kind": {
+      "const": "operation"
+    },
+    "instance_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+    },
+    "definition_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "execution_status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "score": {"$ref": "common.schema.json#/$defs/feedbackScore"},
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+      }
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "score_range": {
+      "$ref": "common.schema.json#/$defs/scoreRange"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "failure_kind": {
+            "const": "infrastructure_error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "score": {
+            "const": 0
+          },
+          "execution_status": {
+            "const": "failed"
+          },
+          "score_range": {
+            "$ref": "common.schema.json#/$defs/scoreRange"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution_status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "const": "infrastructure_error"
+          },
+          "score": {
+            "const": 0
+          },
+          "score_range": {
+            "$ref": "common.schema.json#/$defs/scoreRange"
+          }
+        }
+      }
+    }
+  ]
+}

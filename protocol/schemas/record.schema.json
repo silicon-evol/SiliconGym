@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/record.schema.json",
+  "title": "VerilogGym candidate Record identity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_format_version",
+    "work_id",
+    "record_id",
+    "instance_id",
+    "definition_sha256",
+    "state",
+    "created_at",
+    "sealed_at",
+    "parent_record_id",
+    "trajectory_id",
+    "generation_group_id",
+    "generation_index",
+    "step_index",
+    "candidate_files_path",
+    "candidate_tree_path",
+    "candidate_diff_table_path",
+    "candidate_diff_path",
+    "candidate_state_sha256",
+    "candidate_diff_status",
+    "candidate_diff_change_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "record_format_version": {"type": "integer", "const": 4},
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "instance_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/instanceId"
+    },
+    "definition_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "state": {"type": "string", "enum": ["draft", "sealed"]},
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "sealed_at": {
+      "oneOf": [
+        {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"},
+        {"type": "null"}
+      ]
+    },
+    "parent_record_id": {
+      "oneOf": [
+        {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"},
+        {"type": "null"}
+      ]
+    },
+    "trajectory_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "generation_group_id": {
+      "oneOf": [
+        {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"},
+        {"type": "null"}
+      ]
+    },
+    "generation_index": {
+      "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+    },
+    "step_index": {"type": "integer", "minimum": 0},
+    "candidate_files_path": {"type": "string", "const": "candidate/candidate-files.tsv"},
+    "candidate_tree_path": {"type": "string", "const": "candidate/candidate-tree.tsv"},
+    "candidate_diff_table_path": {"type": "string", "const": "candidate/candidate-diff.tsv"},
+    "candidate_diff_path": {"type": "string", "const": "candidate/candidate.diff"},
+    "candidate_state_sha256": {
+      "oneOf": [
+        {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"},
+        {"type": "null"}
+      ]
+    },
+    "candidate_diff_status": {
+      "type": "string",
+      "enum": ["pending", "created", "partial", "not-applicable"]
+    },
+    "candidate_diff_change_count": {
+      "oneOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"state": {"const": "sealed"}}},
+      "then": {
+        "properties": {
+          "sealed_at": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+          },
+          "candidate_state_sha256": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sealed_at": {"type": "null"},
+          "candidate_state_sha256": {"type": "null"},
+          "candidate_diff_change_count": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"parent_record_id": {"type": "null"}}},
+      "then": {
+        "properties": {
+          "candidate_diff_status": {"const": "not-applicable"},
+          "candidate_diff_change_count": {"type": "null"}
+        }
+      }
+    }
+  ]
+}

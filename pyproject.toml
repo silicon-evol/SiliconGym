@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silicongym"
+version = "0.1.0"
+description = "Gym-style environment for training and evaluating models on hardware design tasks with real EDA feedback"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0,<7",
+    "jsonschema>=4.23,<5",
+    "referencing>=0.35,<1",
+    "rfc3339-validator>=0.1.4,<0.2",
+    "rfc3986-validator>=0.1.1,<0.2",
+]
+
+[project.optional-dependencies]
+# Optional local DatasetDict/Parquet bridge (veriloggym.hf_bridge).
+hf = ["datasets==5.0.1"]
+# Downloading the data pack from the Hugging Face Hub (used by examples/quickstart.sh).
+data = ["huggingface_hub>=1.0"]
+
+[project.urls]
+Repository = "https://github.com/silicon-evol/SiliconGym"
+Data = "https://huggingface.co/datasets/silicon-evol/SiliconGym-Data"
+
+# The framework runs from a source checkout: task data lives under ./data and
+# the runtime modules in ./scripts are imported as `veriloggym._runtime.<module>`.
+# Install with `pip install -e .`; a non-editable install stops with a clear error.
+[tool.setuptools]
+# Listed explicitly: automatic discovery would walk data/ and workspaces/.
+packages = ["veriloggym", "veriloggym._runtime"]
+
+[tool.setuptools.package-data]
+veriloggym = ["prompts/*.md"]

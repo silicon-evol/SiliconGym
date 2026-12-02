@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/execution.schema.json",
+  "title": "VerilogGym Operation Execution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "work_id",
+    "record_id",
+    "execution_id",
+    "eda_run_id",
+    "operation",
+    "configuration_id",
+    "configuration_sha256",
+    "resolved_configuration_path",
+    "status",
+    "failure_kind",
+    "created_at",
+    "started_at",
+    "finished_at",
+    "produces_artifacts",
+    "consumes_artifacts",
+    "feedback",
+    "artifact_manifest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "work_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "record_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "execution_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "operation": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+    },
+    "configuration_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "configuration_sha256": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+    },
+    "resolved_configuration_path": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/relativePath"
+    },
+    "environment_resolution": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/executionStatus"
+    },
+    "failure_kind": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/failureKind"
+    },
+    "created_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    },
+    "started_at": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "finished_at": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "produces_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/artifactMetadata"
+      }
+    },
+    "consumes_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "producer_execution_id",
+          "sha256"
+        ],
+        "properties": {
+          "artifact_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "producer_execution_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "sha256": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "feedback": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/feedbackReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "artifact_manifest": {
+      "oneOf": [
+        {
+          "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/feedbackReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "queued"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "type": "null"
+          },
+          "started_at": {
+            "type": "null"
+          },
+          "finished_at": {
+            "type": "null"
+          },
+          "feedback": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "running"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "type": "null"
+          },
+          "started_at": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+          },
+          "finished_at": {
+            "type": "null"
+          },
+          "feedback": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "enum": [
+              null,
+              "candidate_failure",
+              "dependency_failure"
+            ]
+          },
+          "started_at": {
+            "description": "Null when candidate/dependency validation prevented dispatch; not an EDA start.",
+            "anyOf": [
+              {"type": "null"},
+              {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"}
+            ]
+          },
+          "finished_at": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+          },
+          "feedback": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/feedbackReference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "completed"}, "started_at": {"type": "null"}}
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {"enum": ["candidate_failure", "dependency_failure"]},
+          "environment_resolution": {"type": "null"},
+          "produces_artifacts": {"maxItems": 0},
+          "consumes_artifacts": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure_kind": {
+            "const": "infrastructure_error"
+          },
+          "finished_at": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+          },
+          "feedback": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/feedbackReference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "finished_at": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  ]
+}

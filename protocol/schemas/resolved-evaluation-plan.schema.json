@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/resolved-evaluation-plan.schema.json",
+  "title": "VerilogGym resolved EDA Run EvaluationPlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "eda_run_id",
+    "source_plan",
+    "eda_scope",
+    "configuration_overrides",
+    "nodes",
+    "scope_aggregator",
+    "resolved_at"
+  ],
+  "properties": {
+    "configuration_dependencies": {
+      "description": "Inherited declarations from selected Configurations; source identities are the node Configuration references. Effective edges include mandatory Artifact dependencies.",
+      "type": "object", "additionalProperties": false,
+      "required": ["declarations", "effective_edges"],
+      "properties": {
+        "declarations": {
+          "type": "object", "minProperties": 1, "maxProperties": 3,
+          "propertyNames": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+          "additionalProperties": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/controlDependencies"}
+        },
+        "effective_edges": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/dependencyEdges"}
+      }
+    },
+    "dependency_override": {
+      "type": "object", "additionalProperties": false,
+      "required": ["origin", "source", "document", "effective_edges"],
+      "properties": {
+        "origin": {"const": "user-supplied"},
+        "source": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"},
+        "document": {"$ref": "https://veriloggym.org/protocol/schemas/dependency-override.schema.json"},
+        "effective_edges": {
+          "type": "array", "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["upstream", "downstream", "condition"],
+            "properties": {
+              "upstream": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+              "downstream": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+              "condition": {"enum": ["after", "success", "artifact"]}
+            }
+          }
+        }
+      }
+    },
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "eda_run_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "source_plan": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "eda_scope": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"
+    },
+    "configuration_overrides": {
+      "description": "Explicit registered or user-supplied Configuration IDs selected for Operations in this EDA Run.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+      },
+      "additionalProperties": {
+        "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "operation",
+          "configuration",
+          "depends_on",
+          "produces",
+          "consumes"
+        ],
+        "properties": {
+          "node_id": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+          },
+          "operation": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"
+          },
+          "configuration": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+          },
+          "configuration_origin": {
+            "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/configurationOrigin"
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            }
+          },
+          "produces": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            }
+          },
+          "consumes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+            }
+          }
+        }
+      }
+    },
+    "scope_aggregator": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/definitionReference"
+    },
+    "resolved_at": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [{"not": {"required": ["configuration_dependencies", "dependency_override"]}}],
+  "$defs": {
+    "dependencyOverride": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://veriloggym.org/protocol/schemas/dependency-override.schema.json",
+      "title": "Trusted single-call control dependency replacement",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "eda_scope", "edges"],
+      "properties": {
+        "schema_version": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"},
+        "eda_scope": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/edaScope"},
+        "edges": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["upstream", "downstream", "condition"],
+            "properties": {
+              "upstream": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+              "downstream": {"$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/operation"},
+              "condition": {"enum": ["after", "success"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

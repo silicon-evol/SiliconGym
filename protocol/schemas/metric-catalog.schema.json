@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/metric-catalog.schema.json",
+  "title": "VerilogGym public metric catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_kind", "catalog_id", "metrics"],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/schemaVersion"
+    },
+    "catalog_kind": {
+      "const": "metric"
+    },
+    "catalog_id": {
+      "$ref": "https://veriloggym.org/protocol/schemas/common.schema.json#/$defs/identifier"
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/metric"
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "title",
+        "description",
+        "quantity_id",
+        "value_types",
+        "canonical_unit",
+        "allowed_units",
+        "allowed_roles",
+        "required_comparability_dimensions",
+        "enum_values",
+        "status"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "quantity_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+        },
+        "value_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["integer", "number", "boolean", "enum"]
+          }
+        },
+        "canonical_unit": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z0-9%][A-Za-z0-9%._/^*+-]*$"
+        },
+        "allowed_units": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Za-z0-9%][A-Za-z0-9%._/^*+-]*$"
+          }
+        },
+        "allowed_roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["reported", "estimated", "derived", "threshold", "reference"]
+          }
+        },
+        "required_comparability_dimensions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+          }
+        },
+        "enum_values": {
+          "type": ["array", "null"],
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stable", "experimental", "deprecated"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriloggym.org/protocol/schemas/request-fault.schema.json",
+  "title": "Request/transport fault observation; not a terminal EDA result",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "fault_id", "created_at", "origin", "identity", "phase", "exception_type", "errno", "text", "evaluation_status", "training_consumable", "private_diagnostic_saved"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "fault_id": {"$ref": "common.schema.json#/$defs/identifier"},
+    "created_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "origin": {"enum": ["runtime", "transport", "bridge"]},
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "request_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "batch_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "item_index": {"type": "integer", "minimum": 0},
+        "round_index": {"type": "integer", "minimum": 0},
+        "submission_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "group_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "call_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "job_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "instance_id": {"$ref": "common.schema.json#/$defs/instanceId"},
+        "definition_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "work_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "record_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "input_sha256": {"$ref": "common.schema.json#/$defs/sha256"},
+        "payload_sha256": {"$ref": "common.schema.json#/$defs/sha256"}
+      }
+    },
+    "phase": {"type": "string", "minLength": 1},
+    "exception_type": {"type": "string", "minLength": 1},
+    "errno": {"type": ["integer", "null"]},
+    "text": {"$ref": "common.schema.json#/$defs/messageText"},
+    "storage_failure": {
+      "allOf": [{"$ref": "common.schema.json#/$defs/resourceViolation"}],
+      "properties": {"key": {"enum": ["workspace_bytes", "entries", "min_free_bytes"]},
+                     "enforcement": {"const": "soft"}}
+    },
+    "evaluation_status": {"enum": ["not-started", "unknown"]},
+    "training_consumable": {"const": false},
+    "private_diagnostic_saved": {"type": "boolean"},
+    "private_diagnostic_error": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "receipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fault_id", "persisted", "sha256", "evaluation_status", "training_consumable", "persistence_error"],
+      "properties": {
+        "fault_id": {"$ref": "common.schema.json#/$defs/identifier"},
+        "persisted": {"type": "boolean"},
+        "sha256": {"oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/sha256"}]},
+        "evaluation_status": {"enum": ["not-started", "unknown"]},
+        "training_consumable": {"const": false},
+        "persistence_error": {"type": ["string", "null"]}
+      },
+      "if": {"properties": {"persisted": {"const": true}}},
+      "then": {"properties": {"sha256": {"$ref": "common.schema.json#/$defs/sha256"}, "persistence_error": {"const": null}}},
+      "else": {"properties": {"sha256": {"const": null}, "persistence_error": {"type": "string", "minLength": 1}}}
+    }
+  }
+}
